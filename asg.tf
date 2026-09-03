@@ -1,20 +1,15 @@
 resource "aws_launch_template" "app_at" {
   name_prefix            = "app-template-"
-  image_id               = "ami-0d2aff5bf3ccf067b"
+  image_id               = "ami-041b2f3325666e6d2"
   instance_type          = "t3.medium"
   vpc_security_group_ids = [aws_security_group.apps_sg.id]
   key_name               = aws_key_pair.bastion_key.key_name
-  user_data = base64encode(
-    <<-EOF
-                              #!/bin/bash
-                              export PGPASSWORD="${aws_db_instance.postgres.password}"
-                              psql -h ${aws_db_instance.postgres.address} -p 5432 -U ${aws_db_instance.postgres.username} -d postgres -c 'CREATE EXTENSION IF NOT EXISTS vector;'
-                              EOF 
-  )
-  iam_instance_profile {
-    arn = aws_iam_instance_profile.cw_role_profile.arn
-  }
-
+  user_data = base64encode(templatefile("./asg_init.sh", {
+    db_password   = aws_db_instance.postgres.password
+    db_address    = aws_db_instance.postgres.address
+    db_username   = aws_db_instance.postgres.username
+    monitoring_ip = aws_instance.monitor_host.private_ip
+  }))
   block_device_mappings {
     device_name = "/dev/xvda"
     ebs {
@@ -107,6 +102,14 @@ resource "aws_vpc_security_group_ingress_rule" "allow_bastion_ssh" {
   from_port         = 22
   ip_protocol       = "tcp"
   to_port           = 22
+}
+
+resource "aws_vpc_security_group_ingress_rule" "allow_ollama_webui" {
+  security_group_id = aws_security_group.apps_sg.id
+  cidr_ipv4         = "10.0.0.0/16"
+  from_port         = 11434
+  ip_protocol       = "tcp"
+  to_port           = 11434
 }
 
 resource "aws_vpc_security_group_egress_rule" "allow_all_app_traffic_ipv4" {

@@ -19,7 +19,7 @@ resource "aws_db_instance" "postgres" {
   multi_az               = true
   db_subnet_group_name   = aws_db_subnet_group.ollama_db_group.name
 
-  db_name  = "postgres"
+  db_name  = "openwebui"
   username = local.db_creds.username
   password = local.db_creds.password
 }

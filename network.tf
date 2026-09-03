@@ -9,7 +9,7 @@ resource "aws_subnet" "public_subnets" {
   map_public_ip_on_launch = true
   availability_zone       = var.AZs[count.index]
   tags = {
-    Name = var.Subnet_names[count.index]
+    Name = "Public_subnet_${count.index}"
   }
 }
 

@@ -18,11 +18,6 @@ variable "DB_CIDRs" {
   default = ["10.0.5.0/24", "10.0.6.0/24"]
 }
 
-variable "Subnet_names" {
-  type    = list(string)
-  default = ["Bastion_subnet", "Nat_subnet", "Application_subnet", "DB_subnet"]
-}
-
 variable "Bastion_subnet" {
   type    = string
   default = "Bastion_subnet"

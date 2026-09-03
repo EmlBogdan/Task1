@@ -28,13 +28,12 @@ resource "aws_vpc_security_group_egress_rule" "allow_all_bastion_traffic_ipv6" {
 }
 
 resource "aws_instance" "bastion" {
-  ami                         = "ami-0b6d9d3d33ba97d99"
+  ami                         = "ami-04eb370661e07b82c"
   instance_type               = "t3.micro"
   subnet_id                   = aws_subnet.public_subnets[0].id
   vpc_security_group_ids      = [aws_security_group.bastion_sg.id]
-  associate_public_ip_address = true
   key_name                    = aws_key_pair.bastion_key.key_name
-  user_data                   = filebase64("jump_conf.sh")
+  associate_public_ip_address = true
   tags = {
     Name = "bastion"
   }
