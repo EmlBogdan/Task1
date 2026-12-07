@@ -30,7 +30,7 @@ resource "aws_vpc_security_group_egress_rule" "allow_all_webui_outcoming_traffic
 }
 
 resource "aws_instance" "webui_host" {
-  ami                    = "ami-06df1978a7cc89bad"
+  ami                    = "ami-0cebee9e715731dc2"
   instance_type          = "t3.medium"
   subnet_id              = aws_subnet.application_subnets[0].id
   vpc_security_group_ids = [aws_security_group.webui_sg.id]

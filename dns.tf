@@ -1,6 +1,22 @@
 data "aws_acm_certificate" "ollama_cert" {
-  domain   = "my-ollama-t-one.com"
+  domain   = "universal-domain.online"
   statuses = ["ISSUED"]
+}
+
+data "aws_route53_zone" "ollama_zone" {
+  name         = "universal-domain.online"
+  private_zone = false
+}
+
+locals {
+  all_allowed_ips = concat(
+    var.allowed_static_ips,
+    [
+      var.my_ip,
+      "${aws_nat_gateway.nat.public_ip}/32"
+    ]
+  )
+  ip_chunks = chunklist(local.all_allowed_ips, 4)
 }
 
 resource "aws_lb_listener" "http_listener_redirect" {
@@ -47,13 +63,13 @@ resource "aws_lb_listener_rule" "grafana_listener_rule" {
 
   condition {
     host_header {
-      values = ["grafana.my-ollama-t-one.com"]
+      values = ["grafana.universal-domain.online"]
     }
   }
 
   condition {
     source_ip {
-      values = [var.my_ip]
+      values = local.ip_chunks[count.index]
     }
   }
 }
@@ -68,7 +84,7 @@ resource "aws_lb_listener_rule" "webui_listener_rule" {
 
   condition {
     host_header {
-      values = ["webui.my-ollama-t-one.com"]
+      values = ["webui.universal-domain.online"]
     }
   }
 }
@@ -83,23 +99,20 @@ resource "aws_lb_listener_rule" "prometheus_listener_rule" {
 
   condition {
     host_header {
-      values = ["prometheus.my-ollama-t-one.com"]
+      values = ["prometheus.universal-domain.online"]
     }
   }
 
   condition {
     source_ip {
-      values = [var.my_ip]
+      values = local.ip_chunks[count.index]
     }
   }
 }
 
 
 
-data "aws_route53_zone" "ollama_zone" {
-  name         = "my-ollama-t-one.com"
-  private_zone = false
-}
+
 
 resource "aws_route53_record" "subdomains" {
   for_each = toset(["grafana", "webui", "prometheus"])

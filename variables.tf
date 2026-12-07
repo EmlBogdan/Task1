@@ -42,3 +42,9 @@ variable "my_ip" {
   type        = string
   description = "Allow my SSH"
 }
+
+variable "allowed_static_ips" {
+  description = "List of ZScaler IP's"
+  type        = list(string)
+  default     = []
+}

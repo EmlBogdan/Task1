@@ -1,6 +1,6 @@
 resource "aws_launch_template" "app_at" {
   name_prefix            = "app-template-"
-  image_id               = "ami-041b2f3325666e6d2"
+  image_id               = "ami-09e65a4cedb530728"
   instance_type          = "t3.medium"
   vpc_security_group_ids = [aws_security_group.apps_sg.id]
   key_name               = aws_key_pair.bastion_key.key_name

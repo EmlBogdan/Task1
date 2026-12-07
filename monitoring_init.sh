@@ -15,12 +15,21 @@ docker run -d --name prometheus \
 --web.enable-remote-write-receiver
 
 mkdir -p /opt/alertmanager
+aws ssm get-parameter \
+  --region us-east-1 \
+  --name "Smtp_password" \
+  --with-decryption \
+  --query "Parameter.Value" \
+  --output text > /opt/alertmanager/.smtp_pass
+
+chmod 600 /opt/alertmanager/.smtp_pass
+
 cat <<'EOF' > /opt/alertmanager/alertmanager.yml
 global:
   smtp_smarthost: 'smtp.gmail.com:587'
   smtp_from: 'alertfromalertman@gmail.com'
   smtp_auth_username: 'alertfromalertman@gmail.com'
-  smtp_auth_password: 'efsxtyfpdsjtjbij'
+  smtp_auth_password_file: '/opt/alertmanager/.smtp_pass'
   smtp_require_tls: true
 
 route:

@@ -11,29 +11,29 @@ locals {
   timestamp = regex_replace(timestamp(), "[- TZ:]", "")
 }
 
-# source "amazon-ebs" "ollama_ami" {
-#   profile = "my_account"
-#   region  = "us-east-1"
+source "amazon-ebs" "ollama_ami" {
+  profile = "my_account"
+  region  = "us-east-1"
 
-#   ami_name      = "ollama_ami_${local.timestamp}_v1"
-#   source_ami    = "ami-0332d564d76dbd8d6"
-#   instance_type = "t3.medium"
-#   ssh_username  = "ec2-user"
-# }
+  ami_name      = "ollama_ami_${local.timestamp}_v1"
+  source_ami    = "ami-0332d564d76dbd8d6"
+  instance_type = "t3.medium"
+  ssh_username  = "ec2-user"
+}
 
-# build {
-#   name   = "ollama_instance_build"
-#   sources = ["source.amazon-ebs.ollama_ami"]
+build {
+  name    = "ollama_instance_build"
+  sources = ["source.amazon-ebs.ollama_ami"]
 
-#   provisioner "shell" {
-#     inline = [
-#       "sudo dnf update",
-#       "curl -fsSL https://ollama.com/install.sh | sh",
-#       "ollama pull tinyllama",
-#       "sudo dnf install -y postgresql18",
-#     ]
-#   }
-# }
+  provisioner "shell" {
+    inline = [
+      "sudo dnf update",
+      "curl -fsSL https://ollama.com/install.sh | sh",
+      "ollama pull tinyllama",
+      "sudo dnf install -y postgresql18",
+    ]
+  }
+}
 
 # source "amazon-ebs" "bastion_ami" {
 #   profile = "my_account"
@@ -58,7 +58,7 @@ locals {
 #   }
 
 #   provisioner "file" {
-#     source      = "C:/Users/bieme/.ssh/id_ed25519.pub"
+#     source      = "C:/Users/bieme/.ssh/id_ed25519_task.pub"
 #     destination = "/tmp/jump_user.pub"
 #   }
 
@@ -99,34 +99,34 @@ locals {
 #   }
 # }
 
-source "amazon-ebs" "monitoring_ami" {
-  profile = "my_account"
-  region  = "us-east-1"
+# source "amazon-ebs" "monitoring_ami" {
+#   profile = "my_account"
+#   region  = "us-east-1"
 
-  ami_name      = "monitor_host_${local.timestamp}_v1"
-  source_ami    = "ami-0332d564d76dbd8d6"
-  instance_type = "t3.medium"
-  ssh_username  = "ec2-user"
+#   ami_name      = "monitor_host_${local.timestamp}_v1"
+#   source_ami    = "ami-0332d564d76dbd8d6"
+#   instance_type = "t3.medium"
+#   ssh_username  = "ec2-user"
 
-  launch_block_device_mappings {
-    device_name = "/dev/xvda"
-    encrypted   = true
-    volume_size = 20
-  }
-}
+#   launch_block_device_mappings {
+#     device_name = "/dev/xvda"
+#     encrypted   = true
+#     volume_size = 20
+#   }
+# }
 
-build {
-  name    = "monitor_host_instance_build"
-  sources = ["source.amazon-ebs.monitoring_ami"]
+# build {
+#   name    = "monitor_host_instance_build"
+#   sources = ["source.amazon-ebs.monitoring_ami"]
 
-  provisioner "shell" {
-    inline = [
-      "wget -q -O gpg.key https://rpm.grafana.com/gpg.key",
-      "sudo rpm --import gpg.key",
-      "sudo printf '[grafana]\nname=grafana\nbaseurl=https://rpm.grafana.com\nrepo_gpgcheck=1\nenabled=1\ngpgcheck=1\ngpgkey=https://rpm.grafana.com/gpg.key\nsslverify=1' | sudo tee -a /etc/yum.repos.d/grafana.repo",
-      "sudo dnf install grafana -y",
-      "sudo /bin/systemctl start grafana-server.service"
-    ]
-  }
+#   provisioner "shell" {
+#     inline = [
+#       "wget -q -O gpg.key https://rpm.grafana.com/gpg.key",
+#       "sudo rpm --import gpg.key",
+#       "sudo printf '[grafana]\nname=grafana\nbaseurl=https://rpm.grafana.com\nrepo_gpgcheck=1\nenabled=1\ngpgcheck=1\ngpgkey=https://rpm.grafana.com/gpg.key\nsslverify=1' | sudo tee -a /etc/yum.repos.d/grafana.repo",
+#       "sudo dnf install grafana -y",
+#       "sudo /bin/systemctl start grafana-server.service"
+#     ]
+#   }
 
-}
+# }

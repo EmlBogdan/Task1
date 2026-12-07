@@ -38,13 +38,14 @@ resource "aws_vpc_security_group_egress_rule" "allow_all_monitoring_outcoming_tr
 }
 
 resource "aws_instance" "monitor_host" {
-  ami                    = "ami-0f5568ec73c0af68f"
+  ami                    = "ami-0dac417cbdd18f322"
   instance_type          = "t3.medium"
   key_name               = aws_key_pair.bastion_key.key_name
   subnet_id              = aws_subnet.application_subnets[0].id
   vpc_security_group_ids = [aws_security_group.monitor_sg.id]
   iam_instance_profile   = aws_iam_instance_profile.monitoring_host_role_profile.name
   user_data              = base64encode(file("./monitoring_init.sh"))
+  private_ip             = "10.0.3.60"
   root_block_device {
     volume_size           = 25
     volume_type           = "gp3"
@@ -53,4 +54,20 @@ resource "aws_instance" "monitor_host" {
   tags = {
     Name = "Monitoring host"
   }
+}
+
+resource "aws_iam_role_policy" "monitor_ssm_read" {
+  name = "monitor-ssm-smtp-read"
+  role = aws_iam_role.monitoring_host_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["ssm:GetParameter"]
+        Resource = "arn:aws:ssm:*:*:parameter/Smtp_password"
+      }
+    ]
+  })
 }
